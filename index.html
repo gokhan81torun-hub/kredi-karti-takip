@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kredi Kartı Takip</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#4F46E5">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+
+<body>
+    <div class="fixed-controls-wrapper">
+        <div class="fixed-controls-inner">
+            <button id="menu-toggle-btn" class="menu-toggle-btn" onclick="toggleSidebar(event)">☰</button>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div id="sidebar" class="sidebar">
+        <div class="sidebar-header" style="flex-direction: column; align-items: flex-start; gap: 10px;">
+            <div style="display: flex; justify-content: space-between; width: 100%; align-items: center;">
+                <h2>Ödeme Geçmişi</h2>
+                <!-- Close button inside sidebar -->
+                <button class="close-sidebar" onclick="closeSidebar()"
+                    style="background: none; border: none; font-size: 24px; cursor: pointer;">&times;</button>
+            </div>
+
+            <div class="sidebar-filters" style="width: 100%;">
+                <select id="history-month-filter" class="month-filter">
+                    <!-- Options will be populated by JS -->
+                </select>
+            </div>
+        </div>
+        <div id="sidebar-history-list" class="history-list">
+            <!-- History items will be populated here -->
+        </div>
+    </div>
+    <div id="sidebar-overlay" class="sidebar-overlay" onclick="closeSidebar()"></div>
+
+    <div class="app-container">
+        <div class="header">
+            <h1>Kart Takip 💳</h1>
+            <div class="total-debt-card" style="padding: 12px 16px; position: absolute; right: 20px;">
+                <span class="label" style="font-size: 12px;">Toplam</span>
+                <div class="amount" id="total-debt" style="font-size: 20px;">0.00 ₺</div>
+            </div>
+        </div>
+
+
+
+        <main>
+            <!-- Tab Navigation -->
+            <div class="tabs">
+                <button id="tab-btn-cards" class="tab-btn active">Kart Ekle</button>
+                <button id="tab-btn-list" class="tab-btn">Kartlarım & Borçlar</button>
+                <button id="tab-btn-history" class="tab-btn">Geçmiş</button>
+            </div>
+
+            <!-- Card Entry Form -->
+            <section id="card-form-section" class="tab-content active">
+                <h2>Yeni Kart Ekle</h2>
+                <form id="card-form">
+                    <div class="form-group">
+                        <label>Banka</label>
+                        <select id="bank-select" required>
+                            <option value="" disabled selected>Seçiniz</option>
+                            <option value="Garanti">Garanti BBVA</option>
+                            <option value="IsBankasi">İş Bankası</option>
+                            <option value="YapiKredi">Yapı Kredi</option>
+                            <option value="Akbank">Akbank</option>
+                            <option value="Ziraat">Ziraat Bankası</option>
+                            <option value="Vakifbank">Vakıfbank</option>
+                            <option value="Halkbank">Halkbank</option>
+                            <option value="Finansbank">QNB Finansbank</option>
+                            <option value="Diger">Diğer</option>
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Hesap Kesim Günü</label>
+                            <input type="number" id="cutoff-day" min="1" max="31" placeholder="Örn: 5" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Kart Limiti</label>
+                            <input type="text" id="card-limit" class="money-input" placeholder="50.000">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Para Birimi</label>
+                        <div class="radio-group">
+                            <label class="radio-label">
+                                <input type="radio" name="currency" value="TRY" checked>
+                                <span>TL (₺)</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="currency" value="USD">
+                                <span>USD ($)</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="currency" value="EUR">
+                                <span>EUR (€)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Mevcut Borç (Varsa)</label>
+                        <input type="text" id="current-debt" class="money-input" placeholder="0,00">
+                    </div>
+
+                    <button type="submit" class="btn-primary">Kartı Ekle</button>
+                </form>
+            </section>
+
+            <!-- Cards List -->
+            <section id="cards-list-section" class="tab-content" style="display: none;">
+                <div id="cards-container">
+                    <!-- Kartlar ve Borç Ekle butonları burada olacak -->
+                </div>
+                <div id="card-list">
+                    <!-- Borçlar buraya eklenecek -->
+                </div>
+            </section>
+
+            <!-- History Section -->
+            <section id="history-section" class="tab-content" style="display: none;">
+                <div class="history-header">
+                    <h2>Ödeme Geçmişi</h2>
+                    <button onclick="clearHistory()" class="btn-text-danger">Geçmişi Temizle</button>
+                </div>
+                <div id="history-list" class="history-list">
+                    <!-- Ödenmiş kartlar buraya eklenecek -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Debt Modal -->
+    <div id="debt-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <h2 id="modal-card-name">Borç Ekle</h2>
+            <form id="modal-debt-form">
+                <input type="hidden" id="modal-card-id">
+                <input type="hidden" id="modal-editing-debt-id">
+                <div id="modal-advice" class="modal-advice" style="display: none;"></div>
+
+                <div class="form-group">
+                    <label for="modal-amount">Tutar</label>
+                    <input type="text" id="modal-amount" placeholder="0,00" inputmode="decimal" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Para Birimi</label>
+                    <div class="radio-group" style="display: flex; gap: 15px; margin-top: 5px;">
+                        <label
+                            style="font-weight: normal; display: flex; align-items: center; gap: 5px; cursor: pointer;">
+                            <input type="radio" name="currency" value="TRY" checked> TL (₺)
+                        </label>
+                        <label
+                            style="font-weight: normal; display: flex; align-items: center; gap: 5px; cursor: pointer;">
+                            <input type="radio" name="currency" value="USD"> USD ($)
+                        </label>
+                        <label
+                            style="font-weight: normal; display: flex; align-items: center; gap: 5px; cursor: pointer;">
+                            <input type="radio" name="currency" value="EUR"> EUR (€)
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group checkbox-group">
+                    <input type="checkbox" id="modal-is-installment">
+                    <label for="modal-is-installment">Bu harcama taksitli mi?</label>
+                </div>
+
+                <div class="form-group" id="modal-installment-count-group" style="display: none;">
+                    <label for="modal-installment-count">Taksit Sayısı</label>
+                    <input type="number" id="modal-installment-count" min="2" max="12" placeholder="Örn: 3">
+                </div>
+
+                <div id="modal-advice" class="advice-box" style="display: none;"></div>
+
+                <button type="submit" class="btn-primary">Kaydet</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Confirm Modal -->
+    <div id="confirm-modal" class="modal">
+        <div class="modal-content" style="max-width: 320px; text-align: center;">
+            <h3 id="confirm-title" style="margin-top:0; border:none;">Onay</h3>
+            <p id="confirm-message" style="margin-bottom: 20px; color: #4B5563;">İşlemi onaylıyor musunuz?</p>
+            <div style="display: flex; gap: 10px; justify-content: center;">
+                <button class="btn-secondary" onclick="closeConfirmModal()" style="flex:1;">İptal</button>
+                <button id="confirm-yes-btn" class="btn-danger" style="flex:1;">Evet</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script src="app_v3.js?v=48"></script>
+    <script>
+        // Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js')
+                .then(reg => console.log('Service Worker Registered'))
+                .catch(err => console.log('Service Worker Failed', err));
+        }
+    </script>
+</body>
+
+</html>
+```
